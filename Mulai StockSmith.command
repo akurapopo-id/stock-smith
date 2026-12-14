@@ -1,5 +1,5 @@
 #!/bin/zsh
-# Klik dua kali file ini untuk menjalankan Stock Studio.
+# Klik dua kali file ini untuk menjalankan StockSmith.
 cd "$(dirname "$0")"
 export PATH="/opt/homebrew/bin:$HOME/.local/bin:$PATH"
 [ -d node_modules ] || npm install

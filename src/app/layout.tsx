@@ -1,7 +1,7 @@
 import './globals.css';
 import type { ReactNode } from 'react';
 
-export const metadata = { title: 'Stock Studio', description: 'Generator aset Adobe Stock lokal' };
+export const metadata = { title: 'StockSmith', description: 'Generator aset stok lokal untuk Adobe Stock' };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (

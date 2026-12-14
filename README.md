@@ -6,7 +6,7 @@ Aplikasi web lokal untuk membuat **vektor SVG**, **ilustrasi**, dan **motion gra
 
 ## Menjalankan
 
-Klik dua kali **`Mulai Stock Studio.command`**, atau jalankan di Terminal:
+Klik dua kali **`Mulai StockSmith.command`**, atau jalankan di Terminal:
 
 ```bash
 npm run dev
@@ -70,7 +70,7 @@ Mode **Demo tanpa Claude** di pilihan model berguna untuk menguji pipeline tanpa
 
 ## Aplikasi desktop
 
-**Stock Studio.app** ada di folder Applications. Buka dari Launchpad atau Spotlight, atau tarik ke Dock.
+**StockSmith.app** ada di folder Applications. Buka dari Launchpad atau Spotlight, atau tarik ke Dock.
 
 - Aplikasi ini menjalankan kode langsung dari folder proyek.
 - **Cara update:** ubah kodenya (minta ke Claude Code di folder ini), lalu tutup aplikasinya (⌘Q) dan buka lagi. Tidak perlu build ulang.

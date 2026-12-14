@@ -238,7 +238,7 @@ export default function Page() {
       <PanelToggle side="right" hidden={panels.hideRight} onToggle={togglePanel} />
       <aside className={`side left ${panels.hideLeft ? 'collapsed' : ''}`}>
         <div className="brand">
-          Stock Studio
+          StockSmith
           <small>Generator aset Adobe Stock · lokal</small>
         </div>
         <StatusChips s={status} />

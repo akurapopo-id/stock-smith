@@ -1,4 +1,4 @@
-// Stock Studio — pembungkus desktop (Electron).
+// StockSmith — pembungkus desktop (Electron).
 // Menjalankan server Next.js dari folder proyek ini, lalu menampilkannya di jendela sendiri.
 // Karena kode dibaca langsung dari folder proyek, setiap perubahan kode terpakai
 // cukup dengan menutup dan membuka ulang aplikasi — tanpa build ulang .app.
@@ -19,7 +19,7 @@ let server = null;
 let win = null;
 let quitting = false;
 
-app.setName('Stock Studio');
+app.setName('StockSmith');
 
 if (!app.requestSingleInstanceLock()) {
   app.quit();
@@ -120,11 +120,11 @@ async function createWindow() {
     height: 900,
     minWidth: 900,
     minHeight: 600,
-    title: 'Stock Studio',
+    title: 'StockSmith',
     backgroundColor: '#141415',
     webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true },
   });
-  win.loadURL(splashHtml('Menyalakan Stock Studio…'));
+  win.loadURL(splashHtml('Menyalakan StockSmith…'));
 
   // Link eksternal & file (mis. lihat SVG ukuran penuh) dibuka di browser default
   win.webContents.setWindowOpenHandler(({ url }) => {
@@ -137,7 +137,7 @@ async function createWindow() {
     await waitForServer(port);
     await win.loadURL(`http://127.0.0.1:${port}`);
   } catch (e) {
-    dialog.showErrorBox('Stock Studio gagal dibuka', `${e.message}\n\nLog: ${LOG_FILE}`);
+    dialog.showErrorBox('StockSmith gagal dibuka', `${e.message}\n\nLog: ${LOG_FILE}`);
     app.quit();
   }
 }
