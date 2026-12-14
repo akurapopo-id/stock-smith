@@ -2,88 +2,144 @@
 
 > Generate, check, and ship vector, illustration & motion assets for stock sites with Claude.
 
-Aplikasi web lokal untuk membuat **vektor SVG**, **ilustrasi**, dan **motion graphic** dengan Claude (akun Pro kamu), mengeceknya terhadap aturan Adobe Stock, lalu mengirimnya ke Adobe Stock.
+StockSmith is a local web app for stock contributors. It uses Claude (through your own Claude Code login) to create **SVG vectors**, **illustrations** and **motion graphics** in batches, checks every asset against Adobe Stock's submission rules, and prepares them for upload with embedded metadata and a ready-to-use CSV.
 
-## Menjalankan
+Everything runs on your own machine: your assets, database and credentials never leave it, except when you choose to upload.
 
-Klik dua kali **`Mulai StockSmith.command`**, atau jalankan di Terminal:
+> **Note:** the app's interface is currently in Indonesian. Translations are welcome; see [Contributing](#contributing).
+
+## Features
+
+- **Batch generation**: pick an asset type, describe a theme, choose how many variations, and let Claude write the designs and metadata.
+- **Rendering to submission-ready files**:
+  - Vectors → SVG with an artboard of at least 15 MP
+  - Illustrations → JPEG of at least 15 MP
+  - Motion → H.264 MP4 in Full HD or 4K, 5–30 seconds long
+- **Automatic compliance checks**:
+  - Title up to 70 characters with no commas, and at most 49 keywords
+  - Banned terms: trademarks, artist names and AI-related wording
+  - Resolution and duration
+  - Disallowed SVG elements
+  - Similarity to other assets in your library
+- **Review workflow**: edit titles, keywords and categories, then approve, reject or regenerate an asset with revision notes.
+- **Delivery**: export a folder plus `metadata.csv` for drag-and-drop upload, or upload directly over SFTP.
+- **Google Flow support**: a semi-manual workflow for illustrations made in Google Flow, with prompts and metadata written by Claude.
+- **Demo mode**: test the whole pipeline without using any Claude quota.
+- **macOS desktop app**: an optional Electron wrapper that runs straight from the project folder.
+
+## Requirements
+
+- macOS (the desktop app and default tool paths assume macOS with Homebrew)
+- [Node.js](https://nodejs.org/) 22.13 or newer (uses the built-in `node:sqlite`)
+- [Claude Code](https://claude.com/claude-code) signed in with a Claude account (Pro or higher recommended)
+- [FFmpeg](https://ffmpeg.org/) for motion rendering
+- [ExifTool](https://exiftool.org/) for embedding metadata
 
 ```bash
+brew install node ffmpeg exiftool
+```
+
+## Getting started
+
+```bash
+git clone https://github.com/akurapopo-id/stock-smith.git
+cd stock-smith
+npm install
 npm run dev
 ```
 
-Lalu buka http://localhost:3210.
+Then open http://localhost:3210. On macOS you can also double-click **`Mulai StockSmith.command`** to install dependencies, start the server and open the browser.
 
-### Sekali saja: login Claude Code
+### One-time: sign in to Claude Code
 
 ```bash
 ~/.local/bin/claude
 ```
 
-Ketik `/login`, pilih akun Claude (Pro), lalu keluar dengan `/exit`.
+Type `/login`, choose your Claude account, then leave with `/exit`.
 
-### Opsional: SFTP Adobe Stock
+### Configuration
 
-Salin `.env.local.example` menjadi `.env.local`, lalu isi `ADOBE_SFTP_USER` dan `ADOBE_SFTP_PASSWORD` dari Contributor Portal (Upload › Learn More). Opsi SFTP hanya ada untuk sebagian akun. Kalau tidak ada, pakai tombol **Siapkan folder + CSV**.
+Copy `.env.local.example` to `.env.local` and adjust as needed:
 
-## Alur kerja
+| Variable | Default | Purpose |
+|---|---|---|
+| `CLAUDE_BIN` | `~/.local/bin/claude` | Path to the Claude Code CLI |
+| `CLAUDE_MODEL` | `sonnet` | Default model: `sonnet`, `opus` or `haiku` |
+| `FFMPEG_BIN` | `/opt/homebrew/bin/ffmpeg` | Path to FFmpeg |
+| `EXIFTOOL_BIN` | `/opt/homebrew/bin/exiftool` | Path to ExifTool |
+| `ADOBE_SFTP_HOST`, `ADOBE_SFTP_PORT` | Adobe's SFTP server | SFTP upload target |
+| `ADOBE_SFTP_USER`, `ADOBE_SFTP_PASSWORD` | empty | SFTP credentials from the Contributor Portal (Upload › Learn More) |
 
-1. **Batch baru**: pilih jenis aset, tulis tema, tentukan jumlah, lalu Generate.
-2. Claude menulis kode desain dan metadata. Aplikasi merender:
-   - Vektor menjadi SVG dengan artboard ≥15 MP.
-   - Ilustrasi menjadi JPEG ≥15 MP.
-   - Motion menjadi MP4 H.264 Full HD atau 4K berdurasi 5–30 detik.
-3. Pengecekan otomatis mencakup:
-   - Judul maksimal 70 karakter tanpa koma, dan keyword maksimal 49.
-   - Merek, nama seniman, dan istilah AI yang terlarang.
-   - Resolusi dan durasi.
-   - Elemen SVG yang tidak diizinkan.
-   - Kemiripan dengan aset lain.
-4. **Review**: edit judul, keyword, atau kategori, lalu pilih Approve, Reject, atau Regenerate dengan catatan revisi.
-5. **Kirim**: pilih *Siapkan folder + CSV* (drag-and-drop ke portal) atau *Upload via SFTP*.
-6. Di portal Adobe:
+SFTP is only offered to some contributor accounts. If yours doesn't have it, use the folder + CSV export instead.
+
+## Workflow
+
+1. **New batch**: choose the asset type, write a theme, set the count, and click Generate.
+2. Claude writes the design code and metadata; StockSmith renders the final files.
+3. Compliance checks run automatically on every asset.
+4. **Review**: fix titles, keywords or categories, then approve, reject or regenerate with notes.
+5. **Deliver**: export a folder + CSV, or upload over SFTP.
+6. In the Adobe Stock Contributor Portal:
    - Upload `metadata.csv`.
-   - Centang **"Created using generative AI tools"**.
-   - Klik **Submit**.
+   - Tick **"Created using generative AI tools"**.
+   - Click **Submit**.
 
-### Ilustrasi dari Google Flow
+### Illustrations from Google Flow
 
-Pilih jenis **Flow** di Batch baru. Google Flow tidak punya API resmi, jadi alurnya setengah manual:
+Google Flow has no official API, so this workflow is semi-manual:
 
-1. Claude menulis prompt dan metadata untuk tiap aset.
-2. Klik **Salin prompt**, lalu **Buka Google Flow**. Set rasio, tempel prompt, generate, dan download gambar terbaik (2K/4K kalau ada).
-3. Tarik gambar ke kartunya, atau pakai **Impor gambar** untuk banyak file sekaligus. File dipasang ke aset yang menunggu sesuai urutan nama file.
-4. Aplikasi mengubahnya jadi JPEG sRGB minimal ~4,4 MP (gambar kecil di-upscale) lalu menjalankan pengecekan.
-5. Klik **Metadata dari gambar**. Claude melihat gambarnya, menulis ulang judul dan keyword, dan mencatat cacat visual seperti teks, logo, atau anatomi aneh.
-6. Saat submit, gambar Flow wajib ditandai **Illustration** dan **"Created using generative AI tools"**.
+1. Choose the **Flow** type in a new batch. Claude writes a prompt and metadata for each asset.
+2. Copy the prompt, open Google Flow, set the aspect ratio, generate, and download the best image (2K/4K if available).
+3. Drag the image onto its card, or import many files at once; they are matched to waiting assets by file name order.
+4. StockSmith converts them to sRGB JPEG of at least ~4.4 MP (upscaling small images) and runs the checks.
+5. Use **metadata from image** to have Claude look at the image, rewrite the title and keywords, and flag visual defects such as text, logos or odd anatomy.
+6. When submitting, Flow images must be marked **Illustration** and **"Created using generative AI tools"**.
 
-Mode **Demo tanpa Claude** di pilihan model berguna untuk menguji pipeline tanpa memakai kuota.
+## Project structure
 
-## Struktur
+| Path | Contents |
+|---|---|
+| `src/app/` | Next.js UI and API routes |
+| `src/lib/prompts.ts` | Instructions for Claude: styles, Adobe rules, output format |
+| `src/lib/render-svg.ts`, `src/lib/render-motion.ts`, `src/lib/render-remotion.ts` | Rendering to final files |
+| `src/lib/compliance.ts` | Adobe rule checks and banned-term lists |
+| `src/lib/deliver.ts` | Metadata embedding (ExifTool), CSV export and SFTP |
+| `remotion/` | Remotion host for motion graphics |
+| `desktop/` | Electron wrapper and macOS app builder |
+| `data/` | Local database and asset files (not committed) |
+| `exports/` | Ready-to-upload folders (not committed) |
 
-- `src/lib/prompts.ts`: instruksi untuk Claude (gaya, aturan Adobe, format output).
-- `src/lib/render-svg.ts`, `src/lib/render-motion.ts`: render ke file final.
-- `src/lib/compliance.ts`: pengecekan aturan Adobe dan daftar kata terlarang.
-- `src/lib/deliver.ts`: penanaman metadata (exiftool), CSV, dan SFTP.
-- `data/`: database dan file aset (lokal, tidak di-commit).
-- `exports/`: folder siap kirim.
+## Desktop app (macOS)
 
-## Aplikasi desktop
+Build a `StockSmith.app` in your Applications folder:
 
-**StockSmith.app** ada di folder Applications. Buka dari Launchpad atau Spotlight, atau tarik ke Dock.
+```bash
+desktop/make-app.sh
+```
 
-- Aplikasi ini menjalankan kode langsung dari folder proyek.
-- **Cara update:** ubah kodenya (minta ke Claude Code di folder ini), lalu tutup aplikasinya (⌘Q) dan buka lagi. Tidak perlu build ulang.
-- **Jangan memindah atau mengganti nama folder proyek.** Kalau terpaksa, jalankan ulang perintah ini dari lokasi barunya:
+- The app runs the code directly from the project folder, so code changes take effect after quitting (⌘Q) and reopening. No rebuild needed.
+- If you move or rename the project folder, run `desktop/make-app.sh` again from the new location.
+- The **Folder** menu has shortcuts to the exports folder, the project folder and the app log (`data/desktop.log`).
 
-  ```bash
-  desktop/make-app.sh
-  ```
+## Contributing
 
-- Menu **Folder** berisi pintasan ke folder ekspor, folder proyek, dan log aplikasi (`data/desktop.log`).
+Issues and pull requests are welcome. Helpful areas include:
 
-## Lisensi
+- English (or other) translations of the interface
+- Support for other stock sites
+- Windows and Linux support
 
-[MIT](LICENSE).
+Before opening a pull request, please run:
 
-StockSmith adalah proyek independen dan tidak berafiliasi dengan, didukung, atau disponsori oleh Adobe. "Adobe" dan "Adobe Stock" adalah merek dagang milik Adobe Inc.
+```bash
+npm run typecheck
+```
+
+## Disclaimer
+
+StockSmith is an independent project and is not affiliated with, endorsed by, or sponsored by Adobe or Google. "Adobe" and "Adobe Stock" are trademarks of Adobe Inc. "Google Flow" is a trademark of Google LLC. You are responsible for making sure your submissions follow each stock site's terms and contributor guidelines.
+
+## License
+
+[MIT](LICENSE)
